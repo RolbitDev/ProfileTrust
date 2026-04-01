@@ -1,0 +1,205 @@
+﻿@model ProfileTrust.Models.ViewModels.CreateReviewViewModel
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+
+@{
+    // Set the page title and determine if the current user is viewing their own profile
+    ViewData["Title"] = $"Leave Review for {Model.ProfileFullName}";
+    var currentUser = await UserManager.GetUserAsync(User);
+    var isOwnProfile = currentUser != null && Model.ProfileUserId == currentUser.Id;
+}
+
+@if (isOwnProfile)
+{
+    <!-- Show error if user tries to review their own profile -->
+    <div class="container py-4">
+        <div class="alert alert-danger text-center">
+            <i class="fas fa-exclamation-circle me-2"></i> You cannot review your own profile.
+        </div>
+        <div class="text-center mt-3">
+            <a asp-controller="Dashboard" asp-action="Index" class="btn btn-primary">
+                <i class="fas fa-arrow-left me-1"></i> Return to Dashboard
+            </a>
+        </div>
+    </div>
+}
+else
+{
+    <!-- Review form for other users' profiles -->
+    <div class="container py-4">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-primary text-white rounded-top">
+                        <h5 class="mb-0 fw-bold">
+                            <i class="fas fa-star me-2"></i> LEAVE A REVIEW FOR @Model.ProfileFullName
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        @* Display success or error notifications if present *@
+                        @if (TempData["Success"] != null)
+                        {
+                            <div class="alert alert-success alert-dismissible fade show mb-4">
+                                <i class="fas fa-check-circle me-2"></i> @TempData["Success"]
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        }
+                        @if (TempData["Error"] != null)
+                        {
+                            <div class="alert alert-danger alert-dismissible fade show mb-4">
+                                <i class="fas fa-exclamation-circle me-2"></i> @TempData["Error"]
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        }
+
+                        <form asp-action="Create" method="post" autocomplete="off" novalidate>
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" asp-for="ProfileId" />
+                            <input type="hidden" asp-for="ProfileUserId" />
+
+                            <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+                            <!-- Review content input -->
+                            <div class="mb-3">
+                                <label asp-for="Content" class="form-label fw-bold">Content <span class="text-danger">*</span></label>
+                                <textarea asp-for="Content" class="form-control" rows="4" required></textarea>
+                                <span asp-validation-for="Content" class="text-danger small"></span>
+                            </div>
+
+                            <!-- Rating selection -->
+                            <div class="mb-3">
+                                <label asp-for="Rating" class="form-label fw-bold">Rating <span class="text-danger">*</span></label>
+                                <select asp-for="Rating" class="form-select" required>
+                                    <option value="">Select rating</option>
+                                    @for (int i = 1; i <= 5; i++)
+                                    {
+                                        <option value="@i">@i</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="Rating" class="text-danger small"></span>
+                            </div>
+
+                            <!-- Work experience selection (optional) -->
+                            <div class="mb-3">
+                                <label asp-for="WorkExperienceId" class="form-label fw-bold">Related Work Experience (optional)</label>
+                                <select asp-for="WorkExperienceId" class="form-select" id="workExperienceSelect">
+                                    <option value="">None</option>
+                                    @foreach (var work in Model.WorkExperienceSelectList)
+                                    {
+                                        <option value="@work.Value">@work.Text</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="WorkExperienceId" class="text-danger small"></span>
+                            </div>
+
+                            <!-- "Other" work experience description, shown only if selected -->
+                            <div class="mb-3" id="otherWorkExperienceDiv" style="display:none;">
+                                <label asp-for="OtherWorkExperienceDescription" class="form-label fw-bold">Other Experience Description <span class="text-danger">*</span></label>
+                                <input asp-for="OtherWorkExperienceDescription" class="form-control" />
+                                <span asp-validation-for="OtherWorkExperienceDescription" class="text-danger small"></span>
+                            </div>
+
+                            <!-- Review visibility (anonymous or show name) -->
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Review Visibility</label><br />
+                                <div class="visibility-toggle-container">
+                                    <div class="visibility-toggle-option">
+                                        <input type="radio" class="visibility-toggle-input"
+                                               name="IsAnonymous" id="showName" value="false"
+                                               @(Model.IsAnonymous ? "" : "checked")>
+                                        <label for="showName" class="visibility-toggle-label public @(Model.IsAnonymous ? "" : "active")">
+                                            <i class="fas fa-eye me-1"></i> SHOW MY NAME
+                                        </label>
+                                    </div>
+                                    <div class="visibility-toggle-option">
+                                        <input type="radio" class="visibility-toggle-input"
+                                               name="IsAnonymous" id="anonymous" value="true"
+                                               @(Model.IsAnonymous ? "checked" : "")>
+                                        <label for="anonymous" class="visibility-toggle-label anonymous @(Model.IsAnonymous ? "active" : "")">
+                                            <i class="fas fa-eye-slash me-1"></i> ANONYMOUS
+                                        </label>
+                                    </div>
+                                </div>
+                                <span class="text-muted ms-2" style="font-size:90%;">(Note: anonymous reviews might not be accepted)</span>
+                            </div>
+
+                            <!-- Reviewer name input, hidden if anonymous is selected -->
+                            <div class="mb-3" id="ReviewerNameDiv">
+                                <label asp-for="ReviewerName" class="form-label fw-bold">Your Name <span class="text-danger">*</span></label>
+                                <input asp-for="ReviewerName" class="form-control" id="ReviewerName" />
+                                <span asp-validation-for="ReviewerName" class="text-danger small"></span>
+                            </div>
+
+                            <!-- Submit and cancel buttons -->
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-primary w-100">
+                                    <i class="fas fa-paper-plane me-1"></i> Submit Review
+                                </button>
+                                <a asp-controller="Dashboard" asp-action="Index" class="btn btn-secondary w-100">
+                                    <i class="fas fa-times me-1"></i> Cancel
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @section Scripts {
+        <partial name="_ValidationScriptsPartial" />
+
+        <script>
+            // Toggle reviewer name input visibility based on anonymity selection
+            function toggleReviewerNameInput() {
+                var anonymousRadio = document.getElementById("anonymous");
+                var reviewerNameDiv = document.getElementById("ReviewerNameDiv");
+                if (anonymousRadio.checked) {
+                    reviewerNameDiv.style.display = "none";
+                    document.getElementById("ReviewerName").required = false;
+                } else {
+                    reviewerNameDiv.style.display = "block";
+                    document.getElementById("ReviewerName").required = true;
+                }
+            }
+            document.getElementById("anonymous").addEventListener("change", toggleReviewerNameInput);
+            document.getElementById("showName").addEventListener("change", toggleReviewerNameInput);
+            toggleReviewerNameInput();
+
+            // Toggle "Other" work experience input visibility based on selection
+            var workSelect = document.getElementById("workExperienceSelect");
+            var otherDiv = document.getElementById("otherWorkExperienceDiv");
+            function toggleOtherWorkExperience() {
+                if (workSelect.value === "-1") {
+                    otherDiv.style.display = "block";
+                    document.getElementById("OtherWorkExperienceDescription").required = true;
+                } else {
+                    otherDiv.style.display = "none";
+                    document.getElementById("OtherWorkExperienceDescription").value = "";
+                    document.getElementById("OtherWorkExperienceDescription").required = false;
+                }
+            }
+            workSelect.addEventListener("change", toggleOtherWorkExperience);
+            toggleOtherWorkExperience();
+
+            // Update visibility toggle button styles on selection
+            document.querySelectorAll('.visibility-toggle-input').forEach(input => {
+                input.addEventListener('change', function() {
+                    document.querySelectorAll('.visibility-toggle-label').forEach(label => {
+                        label.classList.remove('active');
+                    });
+                    if (this.checked) {
+                        const label = document.querySelector(`label[for="${this.id}"]`);
+                        label.classList.add('active');
+                    }
+                });
+            });
+
+            // Auto-close alerts after 5 seconds
+            setTimeout(function() {
+                $('.alert').alert('close');
+            }, 5000);
+        </script>
+    }
+}

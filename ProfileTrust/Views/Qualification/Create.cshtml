@@ -1,0 +1,101 @@
+﻿@model ProfileTrust.Models.Qualification
+@{
+    // Set the page title for the browser/tab
+    ViewData["Title"] = "Add Qualification";
+}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0 fw-bold">
+                        <i class="fas fa-certificate me-2"></i> ADD QUALIFICATION
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <!-- Qualification creation form -->
+                    <form asp-action="Create" asp-controller="Qualification" method="post" novalidate>
+                        @Html.AntiForgeryToken() <!-- Prevent CSRF attacks -->
+                        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+                        <!-- Qualification Title input -->
+                        <div class="mb-3">
+                            <label asp-for="Title" class="form-label fw-bold">
+                                <i class="fas fa-award me-1 text-primary"></i> Title
+                            </label>
+                            <input asp-for="Title" class="form-control" placeholder="e.g., Certified Java Developer" />
+                            <span asp-validation-for="Title" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Institution input -->
+                        <div class="mb-3">
+                            <label asp-for="Institution" class="form-label fw-bold">
+                                <i class="fas fa-university me-1 text-primary"></i> Institution
+                            </label>
+                            <input asp-for="Institution" class="form-control" placeholder="e.g., Oracle Academy" />
+                            <span asp-validation-for="Institution" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Issued Date input -->
+                        <div class="mb-3">
+                            <label asp-for="IssuedDate" class="form-label fw-bold">
+                                <i class="fas fa-calendar-alt me-1 text-primary"></i> Issued Date
+                            </label>
+                            <input asp-for="IssuedDate" type="date" class="form-control" />
+                            <span asp-validation-for="IssuedDate" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Description textarea -->
+                        <div class="mb-3">
+                            <label asp-for="Description" class="form-label fw-bold">
+                                <i class="fas fa-align-left me-1 text-primary"></i> Description
+                            </label>
+                            <textarea asp-for="Description" class="form-control" rows="3" placeholder="Add notes or details about this qualification..."></textarea>
+                            <span asp-validation-for="Description" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Visibility radio buttons -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Visibility</label><br />
+                            <div class="visibility-toggle-container">
+                                <!-- Public visibility option -->
+                                <div class="visibility-toggle-option">
+                                    <input type="radio" class="visibility-toggle-input"
+                                           asp-for="Visibility"
+                                           value="@VisibilityStatus.Public"
+                                           id="visibilityPublic">
+                                    <label for="visibilityPublic" class="visibility-toggle-label public @(Model.Visibility == VisibilityStatus.Public ? "active" : "")">
+                                        <i class="fas fa-globe me-1"></i> PUBLIC
+                                    </label>
+                                </div>
+                                <!-- Private visibility option -->
+                                <div class="visibility-toggle-option">
+                                    <input type="radio" class="visibility-toggle-input"
+                                           asp-for="Visibility"
+                                           value="@VisibilityStatus.Private"
+                                           id="visibilityPrivate">
+                                    <label for="visibilityPrivate" class="visibility-toggle-label private @(Model.Visibility == VisibilityStatus.Private ? "active" : "")">
+                                        <i class="fas fa-lock me-1"></i> PRIVATE
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Form action buttons -->
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-save me-1"></i> Save
+                            </button>
+                            <a asp-controller="Dashboard" asp-action="Index" class="btn btn-secondary w-100">
+                                <i class="fas fa-times me-1"></i> Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" /> <!-- Enables client-side validation -->
+}

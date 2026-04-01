@@ -1,0 +1,247 @@
+﻿@model List<ProfileTrust.Models.ViewModels.PublicProfileResultViewModel>
+@using ProfileTrust.Models
+
+@{
+    // Set the page title and check if there are any TempData messages to display
+    ViewData["Title"] = "Search Results";
+    bool hasMessage = TempData["Error"] != null || TempData["Success"] != null;
+}
+
+<div class="container py-4">
+    <h2 class="mb-4 fw-bold text-primary">
+        <i class="fas fa-search me-2"></i> Search Results
+    </h2>
+
+    @* Display error or success messages from TempData if present *@
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger shadow-sm text-center">
+            <i class="fas fa-exclamation-circle me-2"></i>
+            @TempData["Error"]
+        </div>
+    }
+    else if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success shadow-sm text-center">
+            <i class="fas fa-check-circle me-2"></i>
+            @TempData["Success"]
+        </div>
+    }
+
+    @* Show a warning if there are no profiles and no messages *@
+    @if (!hasMessage && !Model.Any())
+    {
+        <div class="alert alert-warning shadow-sm text-center">
+            <i class="fas fa-exclamation-circle me-2"></i>
+            <strong>No profiles found matching your search.</strong>
+        </div>
+    }
+    else
+    {
+        // Iterate through each search result (profile)
+        foreach (var result in Model)
+        {
+            var profile = result.Profile;
+            var user = result.User;
+            var isPublic = profile?.Visibility == VisibilityStatus.Public;
+            var reviews = result.PublicReviews ?? new List<Review>();
+            var avg = reviews.Any() ? reviews.Where(x => x.Rating.HasValue).Average(x => x.Rating.Value) : 0;
+            var count = reviews.Count();
+
+            <div class="card mb-4 shadow-sm border-0">
+                <div class="card-body">
+                    @if (isPublic)
+                    {
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div>
+                                <h4 class="fw-bold mb-1 text-dark">@user?.FullName</h4>
+                                <div class="mb-1 text-muted">
+                                    <i class="fas fa-briefcase me-1"></i>
+                                    @(profile?.Profession ?? "Not specified")
+                                    @if (!string.IsNullOrWhiteSpace(profile?.Location))
+                                    {
+                                        <span class="ms-3">
+                                            <i class="fas fa-map-marker-alt"></i> @profile.Location
+                                        </span>
+                                    }
+                                </div>
+                                <div class="mb-2">
+                                    <strong>Bio:</strong> @profile?.Bio
+                                </div>
+                                @if (count > 0)
+                                {
+                                    <div class="mb-2">
+                                        <span class="text-warning fw-bold">
+                                            <i class="fas fa-star"></i> @avg.ToString("0.0")/5
+                                        </span>
+                                        <span class="text-muted small">from @count review(s)</span>
+                                    </div>
+                                }
+                            </div>
+                            <span class="badge bg-success py-2 px-3 fs-6">Public Profile</span>
+                        </div>
+                        <hr class="my-3" />
+
+                        <!-- Studies Section -->
+                        <h6 class="section-title mb-2">📘 Studies</h6>
+                        @if (result.PublicStudies == null || !result.PublicStudies.Any())
+                        {
+                            <div class="text-muted mb-2">No studies displayed.</div>
+                        }
+                        else
+                        {
+                            <ul class="list-unstyled mb-2">
+                                @foreach (var s in result.PublicStudies)
+                                {
+                                    <li class="mb-1">
+                                        <i class="fas fa-university me-1 text-secondary"></i>
+                                        <strong>@s.Institution</strong> — @s.CourseTitle
+                                        <span class="text-muted small">
+                                            (@s.StartDate.ToString("yyyy-MM") to @(s.IsOngoing ? "Present" : s.EndDate?.ToString("yyyy-MM")))
+                                        </span>
+                                        @if (!string.IsNullOrWhiteSpace(s.Description))
+                                        {
+                                            <br />
+                                            <span class="text-muted small">@s.Description</span>
+                                        }
+                                    </li>
+                                }
+                            </ul>
+                        }
+
+                        <hr class="my-3" />
+
+                        <!-- Qualifications Section -->
+                        <h6 class="section-title mb-2">🎓 Qualifications</h6>
+                        @if (result.PublicQualifications == null || !result.PublicQualifications.Any())
+                        {
+                            <div class="text-muted mb-2">No qualifications displayed.</div>
+                        }
+                        else
+                        {
+                            <ul class="list-unstyled mb-2">
+                                @foreach (var q in result.PublicQualifications)
+                                {
+                                    <li class="mb-1">
+                                        <i class="fas fa-certificate me-1 text-warning"></i>
+                                        <strong>@q.Title</strong> — @q.Institution
+                                        <span class="text-muted small">
+                                            (@q.IssuedDate?.ToString("yyyy-MM"))
+                                        </span>
+                                        @if (!string.IsNullOrWhiteSpace(q.Description))
+                                        {
+                                            <br />
+                                            <span class="text-muted small">@q.Description</span>
+                                        }
+                                    </li>
+                                }
+                            </ul>
+                        }
+
+                        <hr class="my-3" />
+
+                        <!-- Work Experience Section -->
+                        <h6 class="section-title mb-2"><i class="fas fa-briefcase text-danger me-2"></i> WORK EXPERIENCE</h6>
+                        @if (result.PublicWorkExperiences == null || !result.PublicWorkExperiences.Any())
+                        {
+                            <div class="text-muted mb-2">No work experience displayed.</div>
+                        }
+                        else
+                        {
+                            <ul class="list-unstyled mb-2">
+                                @foreach (var w in result.PublicWorkExperiences)
+                                {
+                                    <li class="mb-1">
+                                        <i class="fas fa-building me-1 text-primary"></i>
+                                        <strong>@w.Company</strong> — @w.Position
+                                        <span class="text-muted small">
+                                            (@w.StartDate.ToString("yyyy-MM") to @(w.IsOngoing ? "Present" : w.EndDate?.ToString("yyyy-MM") ?? "-"))
+                                        </span>
+                                        @if (!string.IsNullOrWhiteSpace(w.Description))
+                                        {
+                                            <br />
+                                            <span class="text-muted small">@w.Description</span>
+                                        }
+                                    </li>
+                                }
+                            </ul>
+                        }
+
+                        <hr class="my-3" />
+
+                        <!-- Reviews Section -->
+                        <h6 class="section-title mb-2"><i class="fas fa-star text-warning me-2"></i> REVIEWS</h6>
+                        @if (result.PublicReviews?.Any() == true)
+                        {
+                            <ul class="list-unstyled mb-3">
+                                @foreach (var r in result.PublicReviews)
+                                {
+                                    <li class="mb-3 p-2 border rounded shadow-sm bg-light">
+                                        <span class="fw-bold text-dark">
+                                            @(string.IsNullOrWhiteSpace(r.ReviewerName)
+                                                                    ? (r.Reviewer?.FullName ?? "Anonymous")
+                                                                    : r.ReviewerName)
+                        @if (!string.IsNullOrEmpty(r.ReviewerId))
+                                            {
+                                                <span class="badge bg-success ms-1">Verified</span>
+                                            }
+                                            @if ((DateTime.UtcNow - r.DatePosted).TotalDays <= 7)
+                                            {
+                                                <span class="badge bg-warning text-dark ms-1">New</span>
+                                            }
+                                        </span>
+                                        <span class="ms-2 text-warning">
+                                            @for (int i = 1; i <= 5; i++)
+                                            {
+                                                if ((r.Rating ?? 0) >= i)
+                                                {
+                                                    <i class="fas fa-star"></i>
+                                                }
+                                                else
+                                                {
+                                                    <i class="far fa-star"></i>
+                                                }
+                                            }
+                                            (@(r.Rating ?? 0) out of 5)
+                                        </span>
+                                        : <span class="text-muted small">@r.Content</span>
+                                        <br />
+                                        <span class="small text-secondary">@r.DatePosted.ToString("MMMM d, yyyy")</span>
+                                        @if (r.WorkExperienceId.HasValue && r.WorkExperience != null)
+                                        {
+                                            <br />
+                                            <span class="badge bg-info text-dark mt-1" style="font-size:90%">
+                                                Based on: @r.WorkExperience.Company — @r.WorkExperience.Position
+                                            </span>
+                                        }
+                                    </li>
+                                }
+                            </ul>
+                        }
+                        else
+                        {
+                            <p class="text-muted">No reviews yet.</p>
+                        }
+
+                        <!-- Button to leave a new review for this profile -->
+                        <a asp-controller="Review"
+                           asp-action="Create"
+                           asp-route-profileId="@profile?.Id"
+                           asp-route-query=Context.Request.Query["query"]
+                           class="btn btn-outline-primary btn-sm mt-2">
+                            <i class="fas fa-plus me-1"></i> Leave a Review
+                        </a>
+                    }
+                    else
+                    {
+                        // Display for private profiles
+                        <div class="text-center">
+                            <p class="fw-bold mb-2">@user?.FullName</p>
+                            <span class="badge bg-secondary py-2 px-3 fs-6">This profile is private.</span>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    }
+</div>

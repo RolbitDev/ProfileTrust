@@ -1,0 +1,117 @@
+﻿@model ProfileTrust.Models.ViewModels.QualificationSuggestionViewModel
+
+@{
+    ViewData["Title"] = "Confirm Qualification";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0 fw-bold">
+                        <i class="fas fa-certificate me-2"></i> CONFIRM QUALIFICATION
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <!-- Inform the user about the suggested qualification and allow editing -->
+                    <p class="mb-3">
+                        Based on your study entry, we suggest adding the following qualification.<br />
+                        You can edit it before confirming:
+                    </p>
+                    <!-- Qualification confirmation form -->
+                    <form asp-action="ConfirmQualification" method="post" novalidate>
+                        @Html.AntiForgeryToken()
+                        <!-- Hidden field to keep track of the related StudyId -->
+                        <input type="hidden" asp-for="StudyId" />
+
+                        <!-- Qualification Title input -->
+                        <div class="mb-3">
+                            <label asp-for="Title" class="form-label fw-bold" for="TitleInput">
+                                <i class="fas fa-award me-1 text-primary"></i> Qualification Title <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="Title" id="TitleInput" class="form-control" aria-describedby="titleHelp" required />
+                            <div id="titleHelp" class="form-text">Enter the full name of the qualification.</div>
+                            <span asp-validation-for="Title" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Issued By (Institution) input -->
+                        <div class="mb-3">
+                            <label asp-for="IssuedBy" class="form-label fw-bold" for="IssuedByInput">
+                                <i class="fas fa-university me-1 text-primary"></i> Issued By (Institution) <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="IssuedBy" id="IssuedByInput" class="form-control" required />
+                            <span asp-validation-for="IssuedBy" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Issue Date input -->
+                        <div class="mb-3">
+                            <label asp-for="IssueDate" class="form-label fw-bold" for="IssueDateInput">
+                                <i class="fas fa-calendar-alt me-1 text-primary"></i> Issue Date <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="IssueDate" id="IssueDateInput" type="date" class="form-control" required />
+                            <span asp-validation-for="IssueDate" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Description input -->
+                        <div class="mb-3">
+                            <label asp-for="Description" class="form-label fw-bold" for="DescInput">
+                                <i class="fas fa-align-left me-1 text-primary"></i> Description / Notes
+                            </label>
+                            <textarea asp-for="Description" id="DescInput" class="form-control" rows="3"
+                                      placeholder="Optional: short notes about this qualification"></textarea>
+                            <span asp-validation-for="Description" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Visibility selection (Public/Private) -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-eye me-1 text-primary"></i> Visibility
+                            </label>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Visibility</label><br />
+                                <div class="visibility-toggle-container">
+                                    <!-- Public visibility option -->
+                                    <div class="visibility-toggle-option">
+                                        <input type="radio" class="visibility-toggle-input"
+                                               asp-for="Visibility"
+                                               value="@VisibilityStatus.Public"
+                                               id="visibilityPublic">
+                                        <label for="visibilityPublic" class="visibility-toggle-label public @(Model.Visibility == VisibilityStatus.Public ? "active" : "")">
+                                            <i class="fas fa-globe me-1"></i> PUBLIC
+                                        </label>
+                                    </div>
+                                    <!-- Private visibility option -->
+                                    <div class="visibility-toggle-option">
+                                        <input type="radio" class="visibility-toggle-input"
+                                               asp-for="Visibility"
+                                               value="@VisibilityStatus.Private"
+                                               id="visibilityPrivate">
+                                        <label for="visibilityPrivate" class="visibility-toggle-label private @(Model.Visibility == VisibilityStatus.Private ? "active" : "")">
+                                            <i class="fas fa-lock me-1"></i> PRIVATE
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            <span asp-validation-for="Visibility" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Form action buttons: Confirm and Skip -->
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-success fw-bold w-100" aria-label="Confirm the suggested qualification">
+                                <i class="fas fa-check me-1"></i> Confirm Qualification
+                            </button>
+                            <a asp-controller="Dashboard" asp-action="Index" class="btn btn-secondary fw-bold w-100" aria-label="Skip qualification confirmation and return to your dashboard">
+                                <i class="fas fa-times me-1"></i> Skip
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

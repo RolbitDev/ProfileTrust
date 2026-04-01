@@ -1,0 +1,37 @@
+﻿@model ProfileTrust.Models.Study
+
+@{
+    // Set the page title for the browser/tab
+    ViewData["Title"] = "Confirm Qualification";
+}
+
+<div class="container py-4">
+    <!-- Info alert displaying the qualification suggestion to the user -->
+    <div class="alert alert-info shadow-sm border-0" role="alert" aria-live="polite" aria-atomic="true">
+        <h5 class="mb-2 fw-bold">
+            <i class="fas fa-lightbulb me-2 text-warning"></i> Qualification Suggestion
+        </h5>
+        <p class="mb-1">
+            <!-- Show the institution and suggested qualification dynamically -->
+            Based on your study at <strong>@Model.Institution</strong>,
+            would you like to add <strong>@Model.ExpectedQualification</strong> as a qualification?
+        </p>
+    </div>
+
+    <!-- Form to confirm or skip adding the suggested qualification -->
+    <form asp-action="SuggestQualificationConfirmed" method="post" aria-label="Confirm suggested qualification">
+        @Html.AntiForgeryToken() <!-- Prevent CSRF attacks -->
+        <input type="hidden" name="studyId" value="@Model.StudyId" /> <!-- Pass study ID to the server -->
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+        <fieldset class="d-flex gap-3 justify-content-center border-0 mt-3">
+            <!-- Button to confirm and add the qualification -->
+            <button type="submit" class="btn btn-success fw-bold px-4" aria-label="Add qualification based on study">
+                <i class="fas fa-check me-1"></i> Yes, Add Qualification
+            </button>
+            <!-- Link to skip adding the qualification and return to dashboard -->
+            <a asp-action="Index" asp-controller="Dashboard" class="btn btn-secondary fw-bold px-4" role="button" aria-label="Skip adding qualification">
+                <i class="fas fa-times me-1"></i> No, Skip
+            </a>
+        </fieldset>
+    </form>
+</div>

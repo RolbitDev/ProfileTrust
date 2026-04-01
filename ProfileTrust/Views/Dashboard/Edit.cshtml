@@ -1,0 +1,114 @@
+﻿@using ProfileTrust.Models.ViewModels
+@model EditProfileViewModel
+
+@{
+    ViewData["Title"] = "Edit Profile";
+    ViewData["FieldName"] = "Visibility";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow border-0">
+                <div class="card-header bg-primary text-white text-center rounded-top">
+                    <h3 class="mb-0 fw-bold">
+                        <i class="fas fa-user-edit me-2"></i> EDIT YOUR PROFILE
+                    </h3>
+                </div>
+                <div class="card-body">
+                    @if (TempData["Success"] != null)
+                    {
+                        <div class="alert alert-success text-center mb-3">@TempData["Success"]</div>
+                    }
+                    @if (TempData["Error"] != null)
+                    {
+                        <div class="alert alert-danger text-center mb-3">@TempData["Error"]</div>
+                    }
+
+                    <form asp-action="Edit" method="post" novalidate>
+                        @Html.AntiForgeryToken()
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="FullName" class="form-label fw-bold">
+                                <i class="fas fa-user me-1"></i> Full Name
+                            </label>
+                            <input asp-for="FullName" class="form-control" />
+                            <span asp-validation-for="FullName" class="text-danger"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Email" class="form-label fw-bold">
+                                <i class="fas fa-envelope me-1"></i> Email Address
+                            </label>
+                            <input asp-for="Email" class="form-control" />
+                            <span asp-validation-for="Email" class="text-danger"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Country" class="form-label fw-bold">
+                                <i class="fas fa-globe me-1"></i> Country
+                            </label>
+                            <input asp-for="Country" class="form-control" />
+                            <span asp-validation-for="Country" class="text-danger"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Profession" class="form-label fw-bold">
+                                <i class="fas fa-briefcase me-1"></i> Profession
+                            </label>
+                            <input asp-for="Profession" class="form-control" />
+                            <span asp-validation-for="Profession" class="text-danger"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Location" class="form-label fw-bold">
+                                <i class="fas fa-map-marker-alt me-1"></i> Location
+                            </label>
+                            <input asp-for="Location" class="form-control" />
+                            <span asp-validation-for="Location" class="text-danger"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Bio" class="form-label fw-bold">
+                                <i class="fas fa-info-circle me-1"></i> Bio
+                            </label>
+                            <textarea asp-for="Bio" class="form-control"></textarea>
+                            <span asp-validation-for="Bio" class="text-danger"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Visibility</label><br />
+                            <div class="visibility-toggle-container">
+                                <div class="visibility-toggle-option">
+                                    <input type="radio" class="visibility-toggle-input"
+                                           asp-for="Visibility"
+                                           value="@VisibilityStatus.Public"
+                                           id="visibilityPublic">
+                                    <label for="visibilityPublic" class="visibility-toggle-label public @(Model.Visibility == VisibilityStatus.Public ? "active" : "")">
+                                        <i class="fas fa-globe me-1"></i> PUBLIC
+                                    </label>
+                                </div>
+                                <div class="visibility-toggle-option">
+                                    <input type="radio" class="visibility-toggle-input"
+                                           asp-for="Visibility"
+                                           value="@VisibilityStatus.Private"
+                                           id="visibilityPrivate">
+                                    <label for="visibilityPrivate" class="visibility-toggle-label private @(Model.Visibility == VisibilityStatus.Private ? "active" : "")">
+                                        <i class="fas fa-lock me-1"></i> PRIVATE
+                                    </label>
+                                </div>
+                            </div>
+                        </div> 
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary w-100 fw-bold" aria-label="Save profile changes">
+                                <i class="fas fa-save me-1"></i> SAVE
+                            </button>
+                            <a asp-action="Index" class="btn btn-secondary w-100 fw-bold" aria-label="Cancel and return to your profile">
+                                <i class="fas fa-times me-1"></i> CANCEL
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

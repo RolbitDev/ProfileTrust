@@ -1,0 +1,402 @@
+﻿@model ProfileTrust.Models.ViewModels.DashboardViewModel
+
+@{
+    ViewData["Title"] = "Your Profile";
+}
+
+<div class="container py-4">
+    <!-- Success/Error Notifications -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show mb-4">
+            <i class="fas fa-check-circle me-2"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show mb-4">
+            <i class="fas fa-exclamation-circle me-2"></i> @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- Toast Container for AJAX Notifications -->
+    <div id="toastContainer" class="toast-container position-fixed bottom-0 end-0 p-3"></div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="fw-bold"><i class="fas fa-user-circle me-2"></i> Welcome, @(Model.Profile?.FullName ?? Model.User?.FullName ?? "User")</h2>
+    </div>
+
+    <!-- Profession and Personal Info -->
+    <div class="row mb-4">
+        <div class="col-md-6 mb-3 mb-md-0">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-primary text-white fw-semibold">
+                    <i class="fas fa-briefcase me-1"></i> Profession
+                </div>
+                <div class="card-body">
+                    <span>@Model.Profile?.Profession</span>
+                    <a asp-action="Edit" class="btn btn-outline-primary btn-sm ms-2" aria-label="Edit profile">Edit</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-primary text-white fw-semibold">
+                    <i class="fas fa-id-card me-1"></i> Personal Info
+                </div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4">Email:</dt>
+                        <dd class="col-sm-8">@Model.User?.Email</dd>
+                        <dt class="col-sm-4">Country:</dt>
+                        <dd class="col-sm-8">@Model.Profile?.Country</dd>
+                        <dt class="col-sm-4">Location:</dt>
+                        <dd class="col-sm-8">@Model.Profile?.Location</dd>
+                        <dt class="col-sm-4">Bio:</dt>
+                        <dd class="col-sm-8">@(!string.IsNullOrWhiteSpace(Model.Profile?.Bio) ? Model.Profile.Bio : "No bio added.")</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Studies Table -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-primary text-white fw-semibold d-flex align-items-center justify-content-between">
+            <span><i class="fas fa-graduation-cap me-1"></i> Studies</span>
+            <a asp-controller="Study" asp-action="Create" class="btn btn-outline-light btn-sm">
+                <i class="fas fa-plus"></i> Add New Study
+            </a>
+        </div>
+        <div class="card-body p-0">
+            @if (Model.Studies?.Count > 0)
+            {
+                <table class="table table-bordered table-striped mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Institution</th>
+                            <th>Course Title</th>
+                            <th>Start</th>
+                            <th>End</th>
+                            <th>Visibility</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var study in Model.Studies)
+                        {
+                            var isPublic = study.Visibility == ProfileTrust.Models.VisibilityStatus.Public;
+                            <tr>
+                                <td>@study.Institution</td>
+                                <td>@study.CourseTitle</td>
+                                <td>@study.StartDate.ToString("yyyy-MM-dd")</td>
+                                <td>@(study.IsOngoing ? "Ongoing" : study.EndDate?.ToString("yyyy-MM-dd") ?? "-")</td>
+                                <td>
+                                    <button type="button"
+                                            class="btn btn-sm toggle-visibility @(isPublic ? "btn-success" : "btn-secondary") d-flex align-items-center gap-1"
+                                            data-id="@study.StudyId"
+                                            data-controller="Study"
+                                            aria-pressed="@(isPublic ? "true" : "false")"
+                                            aria-label="Toggle visibility for study at @study.Institution">
+                                        <i class="fas @(isPublic ? "fa-eye" : "fa-eye-slash")"></i>
+                                        @(isPublic ? "Public" : "Private")
+                                        <span class="spinner-border spinner-border-sm ms-2 d-none" role="status" aria-hidden="true"></span>
+                                    </button>
+                                </td>
+                                <td>
+                                    <a asp-controller="Study" asp-action="Edit" asp-route-id="@study.StudyId" class="btn btn-sm btn-warning me-1" aria-label="Edit study at @study.Institution">
+                                        <i class="fas fa-edit"></i> Edit
+                                    </a>
+                                    <form asp-controller="Study" asp-action="Delete" asp-route-id="@study.StudyId" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this study?');" aria-label="Delete study at @study.Institution">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-danger">
+                                            <i class="fas fa-trash-alt"></i> Delete
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <div class="alert alert-info m-3 mb-0">No study entries found. <a asp-controller="Study" asp-action="Create">Add one now</a>.</div>
+            }
+        </div>
+    </div>
+
+    <!-- Qualifications Table -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-primary text-white fw-semibold d-flex align-items-center justify-content-between">
+            <span><i class="fas fa-certificate me-1"></i> Qualifications</span>
+            <a asp-controller="Qualification" asp-action="Create" class="btn btn-outline-light btn-sm">
+                <i class="fas fa-plus"></i> Add Qualification
+            </a>
+        </div>
+        <div class="card-body p-0">
+            @if (Model.Qualifications?.Count > 0)
+            {
+                <table class="table table-bordered table-striped mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Title</th>
+                            <th>Institution</th>
+                            <th>Issued Date</th>
+                            <th>Description</th>
+                            <th>Visibility</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var q in Model.Qualifications)
+                        {
+                            var isPublic = q.Visibility == ProfileTrust.Models.VisibilityStatus.Public;
+                            <tr>
+                                <td>@q.Title</td>
+                                <td>@q.Institution</td>
+                                <td>@q.IssuedDate?.ToString("yyyy-MM-dd")</td>
+                                <td>@(!string.IsNullOrWhiteSpace(q.Description) ? q.Description : "-")</td>
+                                <td>
+                                    <button type="button"
+                                            class="btn btn-sm toggle-visibility @(isPublic ? "btn-success" : "btn-secondary") d-flex align-items-center gap-1"
+                                            data-id="@q.QualificationId"
+                                            data-controller="Qualification"
+                                            aria-pressed="@(isPublic ? "true" : "false")"
+                                            aria-label="Toggle visibility for qualification @q.Title">
+                                        <i class="fas @(isPublic ? "fa-eye" : "fa-eye-slash")"></i>
+                                        @(isPublic ? "Public" : "Private")
+                                        <span class="spinner-border spinner-border-sm ms-2 d-none" role="status" aria-hidden="true"></span>
+                                    </button>
+                                </td>
+                                <td>
+                                    <a asp-controller="Qualification" asp-action="Edit" asp-route-id="@q.QualificationId" class="btn btn-sm btn-warning me-1" aria-label="Edit qualification @q.Title">
+                                        <i class="fas fa-edit"></i> Edit
+                                    </a>
+                                    <form asp-controller="Qualification" asp-action="Delete" asp-route-id="@q.QualificationId" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this qualification?');" aria-label="Delete qualification @q.Title">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-danger">
+                                            <i class="fas fa-trash-alt"></i> Delete
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <div class="alert alert-info m-3 mb-0">No qualifications added yet. <a asp-controller="Qualification" asp-action="Create">Add one now</a>.</div>
+            }
+        </div>
+    </div>
+
+    <!-- Work Experience Table -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-primary text-white fw-semibold d-flex align-items-center justify-content-between">
+            <span><i class="fas fa-briefcase me-1"></i> Work Experience</span>
+            <a asp-controller="WorkExperience" asp-action="Create" class="btn btn-outline-light btn-sm">
+                <i class="fas fa-plus"></i> Add Work Experience
+            </a>
+        </div>
+        <div class="card-body p-0">
+            @if (Model.WorkExperiences?.Count > 0)
+            {
+                <table class="table table-bordered table-striped mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Company</th>
+                            <th>Position</th>
+                            <th>Start</th>
+                            <th>End</th>
+                            <th>Visibility</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var work in Model.WorkExperiences)
+                        {
+                            var isPublic = work.Visibility == ProfileTrust.Models.VisibilityStatus.Public;
+                            <tr>
+                                <td>@work.Company</td>
+                                <td>@work.Position</td>
+                                <td>@work.StartDate.ToString("yyyy-MM-dd")</td>
+                                <td>@(work.IsOngoing ? "Ongoing" : work.EndDate?.ToString("yyyy-MM-dd") ?? "-")</td>
+                                <td>
+                                    <button type="button"
+                                            class="btn btn-sm toggle-visibility @(isPublic ? "btn-success" : "btn-secondary") d-flex align-items-center gap-1"
+                                            data-id="@work.WorkExperienceId"
+                                            data-controller="WorkExperience"
+                                            aria-pressed="@(isPublic ? "true" : "false")"
+                                            aria-label="Toggle visibility for work at @work.Company">
+                                        <i class="fas @(isPublic ? "fa-eye" : "fa-eye-slash")"></i>
+                                        @(isPublic ? "Public" : "Private")
+                                        <span class="spinner-border spinner-border-sm ms-2 d-none" role="status" aria-hidden="true"></span>
+                                    </button>
+                                </td>
+                                <td>
+                                    <a asp-controller="WorkExperience" asp-action="Edit" asp-route-id="@work.WorkExperienceId" class="btn btn-sm btn-warning me-1" aria-label="Edit work at @work.Company">
+                                        <i class="fas fa-edit"></i> Edit
+                                    </a>
+                                    <form asp-controller="WorkExperience" asp-action="Delete" asp-route-id="@work.WorkExperienceId" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this work experience?');" aria-label="Delete work at @work.Company">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-danger">
+                                            <i class="fas fa-trash-alt"></i> Delete
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <div class="alert alert-info m-3 mb-0">No work experience entries found. <a asp-controller="WorkExperience" asp-action="Create">Add one now</a>.</div>
+            }
+        </div>
+    </div>
+
+    <!-- Reviews Table -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-primary text-white fw-semibold d-flex align-items-center justify-content-between">
+            <span><i class="fas fa-star me-1"></i> Reviews</span>
+        </div>
+        <div class="card-body p-0">
+            @if (Model.Reviews?.Count > 0)
+            {
+                <table class="table table-bordered table-striped mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Reviewer</th>
+                            <th>Date</th>
+                            <th>Content</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var review in Model.Reviews)
+                        {
+                            <tr>
+                                <td>@(string.IsNullOrWhiteSpace(review.ReviewerName) ? "Anonymous" : review.ReviewerName)</td>
+                                <td>@review.DatePosted.ToString("yyyy-MM-dd")</td>
+                                <td>@review.Content</td>
+                                <td>
+                                    @if (review.Visibility == ProfileTrust.Models.VisibilityStatus.Public)
+                                    {
+                                        <span class="badge bg-success">Approved</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning text-dark">Pending Approval</span>
+                                    }
+                                </td>
+                                <td>
+                                    <form asp-controller="Review" asp-action="Delete" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this review?');">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@review.ReviewId" />
+                                        <button type="submit" class="btn btn-sm btn-danger" aria-label="Delete review">Delete</button>
+                                    </form>
+                                    @if (review.Visibility == ProfileTrust.Models.VisibilityStatus.Private)
+                                    {
+                                        <form asp-controller="Review" asp-action="ToggleVisibility" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@review.ReviewId" />
+                                            <button type="submit" class="btn btn-sm btn-success" aria-label="Approve review">Approve</button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <div class="alert alert-info m-3 mb-0">No reviews yet.</div>
+            }
+        </div>
+    </div>
+
+    <!-- Profile Visibility -->
+    <div class="d-flex align-items-center gap-2 mt-3">
+        <strong>
+            <i class="fas fa-eye me-1 text-primary"></i> Profile Visibility:
+        </strong>
+        <span class="badge @(Model.Profile?.Visibility == ProfileTrust.Models.VisibilityStatus.Public ? "bg-success" : "bg-secondary")">
+            @(Model.Profile?.Visibility == ProfileTrust.Models.VisibilityStatus.Public ? "Public" : "Private")
+        </span>
+        <a asp-action="Edit" class="btn btn-outline-primary btn-sm ms-2">Change</a>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Handle visibility toggle buttons
+        $(document).ready(function() {
+            $('.toggle-visibility').click(function() {
+                const button = $(this);
+                const spinner = button.find('.spinner-border');
+                const controller = button.data('controller');
+                const id = button.data('id');
+
+                // Show spinner and disable button during AJAX request
+                spinner.removeClass('d-none');
+                button.prop('disabled', true);
+
+                // Send AJAX POST to toggle visibility
+                $.ajax({
+                    url: `/${controller}/ToggleVisibility`,
+                    type: 'POST',
+                    data: { id: id },
+                    headers: {
+                        'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val()
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            const isPublic = response.newStatus === 'Public';
+                            // Update button style and icon based on new status
+                            button.toggleClass('btn-success btn-secondary');
+                            button.find('i').toggleClass('fa-eye fa-eye-slash');
+                            button.attr('aria-pressed', isPublic.toString());
+                            button.html(`
+                                <i class="fas ${isPublic ? 'fa-eye' : 'fa-eye-slash'}"></i>
+                                ${isPublic ? 'Public' : 'Private'}
+                                <span class="spinner-border spinner-border-sm ms-2 d-none" role="status" aria-hidden="true"></span>
+                            `);
+                            // Show success toast
+                            showToast(response.message, 'success');
+                        }
+                    },
+                    error: function(xhr) {
+                        const response = xhr.responseJSON;
+                        // Show error toast
+                        showToast(response?.error || 'An error occurred', 'danger');
+                    },
+                    complete: function() {
+                        // Hide spinner and re-enable button
+                        spinner.addClass('d-none');
+                        button.prop('disabled', false);
+                    }
+                });
+            });
+        });
+
+        // Show a toast notification with the given message and type
+        function showToast(message, type) {
+            const toast = `<div class="toast align-items-center text-white bg-${type} border-0 show" role="alert">
+                <div class="d-flex">
+                    <div class="toast-body">${message}</div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                </div>
+            </div>`;
+            $('#toastContainer').append(toast);
+            setTimeout(() => $('.toast').alert('close'), 5000);
+        }
+    </script>
+}

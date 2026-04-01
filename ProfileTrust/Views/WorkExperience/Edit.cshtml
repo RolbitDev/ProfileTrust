@@ -1,0 +1,155 @@
+﻿@model ProfileTrust.Models.WorkExperience
+
+@{
+    ViewData["Title"] = "Edit Work Experience";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0 fw-bold">
+                        <i class="fas fa-edit me-2"></i> EDIT WORK EXPERIENCE
+                    </h5>
+                </div>
+                <div class="card-body">
+                    @* Display success notification if present *@
+                    @if (TempData["Success"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show mb-4">
+                            <i class="fas fa-check-circle me-2"></i> @TempData["Success"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+                    @* Display error notification if present *@
+                    @if (TempData["Error"] != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show mb-4">
+                            <i class="fas fa-exclamation-circle me-2"></i> @TempData["Error"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+
+                    <form asp-action="Edit" method="post" novalidate>
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="WorkExperienceId" />
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                        @* Company Name input *@
+                        <div class="mb-3">
+                            <label asp-for="Company" class="form-label fw-bold">
+                                <i class="fas fa-building me-1 text-primary"></i> Company Name <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="Company" class="form-control" />
+                            <span asp-validation-for="Company" class="text-danger small"></span>
+                        </div>
+
+                        @* Position/Title input *@
+                        <div class="mb-3">
+                            <label asp-for="Position" class="form-label fw-bold">
+                                <i class="fas fa-user-tie me-1 text-primary"></i> Position / Title <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="Position" class="form-control" />
+                            <span asp-validation-for="Position" class="text-danger small"></span>
+                        </div>
+
+                        <div class="row g-3">
+                            @* Start Date input *@
+                            <div class="col-md-6">
+                                <label asp-for="StartDate" class="form-label fw-bold">
+                                    <i class="fas fa-calendar-alt me-1 text-primary"></i> Start Date <span class="text-danger">*</span>
+                                </label>
+                                <input asp-for="StartDate" type="date" class="form-control" />
+                                <span asp-validation-for="StartDate" class="text-danger small"></span>
+                            </div>
+                            @* End Date input (disabled if IsOngoing is checked) *@
+                            <div class="col-md-6">
+                                <label asp-for="EndDate" class="form-label fw-bold">
+                                    <i class="fas fa-calendar-check me-1 text-primary"></i> End Date
+                                </label>
+                                <input asp-for="EndDate" type="date" class="form-control" id="EndDateInput" />
+                                <span asp-validation-for="EndDate" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        @* Checkbox for ongoing work experience *@
+                        <div class="form-check my-3">
+                            <input asp-for="IsOngoing" class="form-check-input" id="IsOngoingCheck" />
+                            <label asp-for="IsOngoing" class="form-check-label" for="IsOngoingCheck">
+                                Currently Working Here
+                            </label>
+                        </div>
+
+                        @* Description/Responsibilities textarea *@
+                        <div class="mb-3">
+                            <label asp-for="Description" class="form-label fw-bold">
+                                <i class="fas fa-align-left me-1 text-primary"></i> Description / Responsibilities
+                            </label>
+                            <textarea asp-for="Description" class="form-control" rows="3" placeholder="Brief description of your role"></textarea>
+                            <span asp-validation-for="Description" class="text-danger small"></span>
+                        </div>
+
+                        @* Visibility radio buttons (Public/Private) *@
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Visibility</label><br />
+                            <div class="visibility-toggle-container">
+                                <div class="visibility-toggle-option">
+                                    <input type="radio" class="visibility-toggle-input"
+                                           asp-for="Visibility"
+                                           value="@VisibilityStatus.Public"
+                                           id="visibilityPublic">
+                                    <label for="visibilityPublic" class="visibility-toggle-label public @(Model.Visibility == VisibilityStatus.Public ? "active" : "")">
+                                        <i class="fas fa-globe me-1"></i> PUBLIC
+                                    </label>
+                                </div>
+                                <div class="visibility-toggle-option">
+                                    <input type="radio" class="visibility-toggle-input"
+                                           asp-for="Visibility"
+                                           value="@VisibilityStatus.Private"
+                                           id="visibilityPrivate">
+                                    <label for="visibilityPrivate" class="visibility-toggle-label private @(Model.Visibility == VisibilityStatus.Private ? "active" : "")">
+                                        <i class="fas fa-lock me-1"></i> PRIVATE
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        @* Save and Cancel buttons *@
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary fw-bold w-100" aria-label="Save changes to work experience">
+                                <i class="fas fa-save me-1"></i> Save Changes
+                            </button>
+                            <a asp-action="Index" class="btn btn-secondary fw-bold w-100" aria-label="Cancel and return to work experience list">
+                                <i class="fas fa-times me-1"></i> Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        $(function () {
+            // Toggle End Date input: disable and clear if IsOngoing is checked, enable otherwise
+            function toggleEndDate() {
+                if ($('#IsOngoingCheck').is(':checked')) {
+                    $('#EndDateInput').val('').prop('disabled', true);
+                } else {
+                    $('#EndDateInput').prop('disabled', false);
+                }
+            }
+            $('#IsOngoingCheck').change(toggleEndDate);
+            toggleEndDate();
+
+            // Auto-close alerts after 5 seconds
+            setTimeout(function() {
+                $('.alert').alert('close');
+            }, 5000);
+        });
+    </script>
+}

@@ -1,0 +1,120 @@
+﻿@model ProfileTrust.Models.Qualification
+@{
+    ViewData["Title"] = "Edit Qualification";
+}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0 fw-bold">
+                        <i class="fas fa-edit me-2"></i> EDIT QUALIFICATION
+                    </h5>
+                </div>
+                <div class="card-body">
+                    @* Display success notification if present in TempData *@
+                    @if (TempData["Success"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show mb-4">
+                            <i class="fas fa-check-circle me-2"></i> @TempData["Success"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+                    @* Display error notification if present in TempData *@
+                    @if (TempData["Error"] != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show mb-4">
+                            <i class="fas fa-exclamation-circle me-2"></i> @TempData["Error"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+
+                    @* Edit Qualification Form *@
+                    <form asp-action="Edit" asp-route-id="@Model.QualificationId" method="post" novalidate>
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="QualificationId" />
+                        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+                        <div class="mb-3">
+                            @* Qualification Title Input *@
+                            <label asp-for="Title" class="form-label fw-bold">
+                                <i class="fas fa-award me-1 text-primary"></i> Title
+                            </label>
+                            <input asp-for="Title" class="form-control" placeholder="e.g., PMP Certified" />
+                            <span asp-validation-for="Title" class="text-danger small"></span>
+                        </div>
+                        <div class="mb-3">
+                            @* Institution Input *@
+                            <label asp-for="Institution" class="form-label fw-bold">
+                                <i class="fas fa-university me-1 text-primary"></i> Institution
+                            </label>
+                            <input asp-for="Institution" class="form-control" placeholder="e.g., PMI Institute" />
+                            <span asp-validation-for="Institution" class="text-danger small"></span>
+                        </div>
+                        <div class="mb-3">
+                            @* Issued Date Input *@
+                            <label asp-for="IssuedDate" class="form-label fw-bold">
+                                <i class="fas fa-calendar-alt me-1 text-primary"></i> Issued Date
+                            </label>
+                            <input asp-for="IssuedDate" type="date" class="form-control" />
+                            <span asp-validation-for="IssuedDate" class="text-danger small"></span>
+                        </div>
+                        <div class="mb-3">
+                            @* Description Input *@
+                            <label asp-for="Description" class="form-label fw-bold">
+                                <i class="fas fa-align-left me-1 text-primary"></i> Description
+                            </label>
+                            <textarea asp-for="Description" class="form-control" rows="3" placeholder="e.g., International certification for project managers..."></textarea>
+                            <span asp-validation-for="Description" class="text-danger small"></span>
+                        </div>
+                        <div class="mb-3">
+                            @* Visibility Selection (Public/Private) *@
+                            <label class="form-label fw-bold">Visibility</label><br />
+                            <div class="visibility-toggle-container">
+                                <div class="visibility-toggle-option">
+                                    <input type="radio" class="visibility-toggle-input"
+                                           asp-for="Visibility"
+                                           value="@VisibilityStatus.Public"
+                                           id="visibilityPublic">
+                                    <label for="visibilityPublic" class="visibility-toggle-label public @(Model.Visibility == VisibilityStatus.Public ? "active" : "")">
+                                        <i class="fas fa-globe me-1"></i> PUBLIC
+                                    </label>
+                                </div>
+                                <div class="visibility-toggle-option">
+                                    <input type="radio" class="visibility-toggle-input"
+                                           asp-for="Visibility"
+                                           value="@VisibilityStatus.Private"
+                                           id="visibilityPrivate">
+                                    <label for="visibilityPrivate" class="visibility-toggle-label private @(Model.Visibility == VisibilityStatus.Private ? "active" : "")">
+                                        <i class="fas fa-lock me-1"></i> PRIVATE
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2">
+                            @* Save and Cancel Buttons *@
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-save me-1"></i> Save Changes
+                            </button>
+                            <a asp-controller="Dashboard" asp-action="Index" class="btn btn-secondary w-100">
+                                <i class="fas fa-times me-1"></i> Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Automatically close alerts after 5 seconds
+        $(document).ready(function() {
+            setTimeout(function() {
+                $('.alert').alert('close');
+            }, 5000);
+        });
+    </script>
+}
+}

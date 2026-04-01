@@ -1,0 +1,39 @@
+﻿@using Microsoft.AspNetCore.Identity
+@inject SignInManager<ProfileTrust.Models.ApplicationUser> SignInManager
+@inject UserManager<ProfileTrust.Models.ApplicationUser> UserManager
+
+<ul class="navbar-nav ms-auto">
+    @* Check if the user is signed in *@
+    @if (SignInManager.IsSignedIn(User))
+    {
+        <li class="nav-item">
+            @* Show dashboard link and greet the user by their full name or username *@
+            <a class="nav-link text-light" asp-controller="Dashboard" asp-action="Index" title="Dashboard">
+                <i class="fas fa-user-circle me-1"></i> Hello, @(User.FindFirst("FullName")?.Value ?? User.Identity?.Name)!
+            </a>
+        </li>
+        <li class="nav-item">
+            @* Logout form with anti-forgery token for security *@
+            <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-link nav-link text-light p-0 m-0" aria-label="Logout">
+                    <i class="fas fa-sign-out-alt me-1"></i> Logout
+                </button>
+            </form>
+        </li>
+    }
+    else
+    {
+        @* Show Register and Login links for unauthenticated users *@
+        <li class="nav-item">
+            <a class="nav-link text-light" asp-controller="Account" asp-action="Register">
+                <i class="fas fa-user-plus me-1"></i> Register
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link text-light" asp-controller="Account" asp-action="Login">
+                <i class="fas fa-sign-in-alt me-1"></i> Login
+            </a>
+        </li>
+    }
+</ul>

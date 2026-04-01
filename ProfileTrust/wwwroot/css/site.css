@@ -1,0 +1,252 @@
+/* === UNIVERSAL BOX SIZING FOR LAYOUT CONSISTENCY === */
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+html {
+    font-size: 16px;
+}
+
+body {
+    background-color: #f6f8fa;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    color: #181818;
+    margin-bottom: 60px;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    color: #101010 !important;
+    font-weight: 700 !important;
+    letter-spacing: 1px;
+}
+
+.card {
+    background: #fff !important;
+    border: 1.5px solid #dadada !important;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    border-radius: 14px;
+    margin-bottom: 2rem;
+}
+
+.card-header {
+    background: #181818;
+    color: #fff;
+    border-radius: 14px 14px 0 0;
+    letter-spacing: 1.5px;
+    font-size: 1.25rem;
+}
+
+    .card-header.bg-success {
+        background: #16b85a !important;
+        color: #fff !important;
+    }
+
+    .card-header.bg-primary {
+        background: #267cff !important;
+        color: #fff !important;
+    }
+
+.table, .list-group-item {
+    color: #181818;
+    background: #fff;
+    border-color: #bcbcbc;
+}
+
+label, .form-label {
+    font-weight: 600;
+    color: #181818 !important;
+}
+
+input, select, textarea, .form-control {
+    background: #fafbfc !important;
+    color: #181818 !important;
+    border: 1.5px solid #bcbcbc;
+    border-radius: 6px;
+    font-size: 1rem;
+}
+
+    input:focus, select:focus, textarea:focus, .form-control:focus {
+        outline: none;
+        border-color: #267cff;
+        box-shadow: 0 0 2px #267cff88;
+    }
+
+.btn, button {
+    font-weight: 700;
+    border-radius: 6px !important;
+    padding: 0.5em 1.3em;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.btn-primary, .btn-outline-primary {
+    background: #267cff;
+    border-color: #267cff;
+    color: #fff;
+}
+
+.btn-outline-primary {
+    background: transparent;
+    color: #267cff;
+    border-width: 2px;
+}
+
+    .btn-outline-primary:hover, .btn-outline-primary:focus {
+        background: #267cff;
+        color: #fff;
+    }
+
+.btn-secondary {
+    background: #f4f4f4;
+    color: #181818;
+    border-color: #c8c8c8;
+}
+
+.btn-danger {
+    background: #ff5757;
+    color: #fff;
+    border: none;
+}
+
+.badge {
+    font-weight: 600;
+    font-size: 0.97em;
+    border-radius: 8px;
+}
+
+.bg-success {
+    background: #16b85a !important;
+}
+
+.bg-secondary {
+    background: #a3a3a3 !important;
+}
+
+.text-muted, .form-text {
+    color: #5f5f5f !important;
+    font-size: 1em;
+}
+
+.text-danger {
+    color: #ff3d3d !important;
+    padding-left: 2px;
+    font-size: 1em;
+}
+
+.visually-hidden {
+    position: absolute !important;
+    height: 1px;
+    width: 1px;
+    overflow: hidden;
+    clip: rect(1px,1px,1px,1px);
+    white-space: nowrap;
+}
+
+.section-title {
+    margin-top: 2rem;
+    margin-bottom: 0.7rem;
+    font-size: 1.18rem;
+    color: #267cff;
+    border-left: 4px solid #267cff;
+    padding-left: 10px;
+    font-weight: 700;
+}
+
+.list-group-item {
+    border-radius: 6px !important;
+    margin-bottom: 0.5rem;
+}
+
+/* === UNIVERSAL VISIBILITY TOGGLE STYLES === */
+.visibility-toggle-container {
+    display: flex;
+    gap: 0.75rem;
+    margin: 1rem 0;
+    align-items: center;
+}
+
+.visibility-toggle-option {
+    position: relative;
+}
+
+.visibility-toggle-input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.visibility-toggle-label {
+    display: inline-block;
+    padding: 0.5rem 1.5rem;
+    border-radius: 25px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 2px solid #dee2e6;
+    background: #f8f9fa;
+    color: #495057;
+    transition: all 0.2s ease;
+}
+
+    /* Public/Show Name - Green */
+    .visibility-toggle-input:checked + .visibility-toggle-label.public,
+    .visibility-toggle-label.public.active {
+        background: #28a745;
+        color: white;
+        border-color: #28a745;
+    }
+
+    /* Private/Anonymous - Red */
+    .visibility-toggle-input:checked + .visibility-toggle-label.private,
+    .visibility-toggle-input:checked + .visibility-toggle-label.anonymous,
+    .visibility-toggle-label.private.active,
+    .visibility-toggle-label.anonymous.active {
+        background: #dc3545;
+        color: white;
+        border-color: #dc3545;
+    }
+
+/* Inactive state */
+.visibility-toggle-input:not(:checked) + .visibility-toggle-label {
+    background: #f8f9fa;
+    color: #6c757d;
+    border-color: #dee2e6;
+}
+
+/* Hover states */
+.visibility-toggle-label:hover {
+    background: #e9ecef;
+}
+
+/* === REVIEW FORM SPECIFIC STYLES === */
+.review-form .visibility-toggle-container {
+    margin: 1.5rem 0;
+}
+
+/* === EDIT FORM SPECIFIC STYLES === */
+.edit-form .visibility-toggle-container {
+    margin: 1rem 0 1.5rem;
+}
+
+/* === RESPONSIVE ADJUSTMENTS === */
+@media (max-width: 576px) {
+    .container, .card {
+        padding-left: 0.5rem !important;
+        padding-right: 0.5rem !important;
+    }
+
+    .card-header {
+        font-size: 1rem;
+    }
+
+    .visibility-toggle-container {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+
+    .visibility-toggle-label {
+        width: 100%;
+        text-align: center;
+    }
+}

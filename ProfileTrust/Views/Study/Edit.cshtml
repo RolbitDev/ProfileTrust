@@ -1,0 +1,137 @@
+﻿@model ProfileTrust.Models.Study
+
+@{
+    // Set the page title and field name for use in the view
+    ViewData["Title"] = "Edit Study";
+    ViewData["FieldName"] = "Visibility";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-primary text-white rounded-top">
+                    <h5 class="mb-0 fw-bold">
+                        <i class="fas fa-edit me-2"></i> EDIT STUDY
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <!-- Begin Edit Study Form -->
+                    <form asp-action="Edit" asp-controller="Study" method="post" novalidate>
+                        @Html.AntiForgeryToken()
+                        <!-- Hidden field for StudyId (primary key) -->
+                        <input type="hidden" asp-for="StudyId" />
+                        <!-- Display model validation summary -->
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                        <!-- Institution input -->
+                        <div class="mb-3">
+                            <label asp-for="Institution" class="form-label fw-bold">
+                                <i class="fas fa-university me-1 text-primary"></i> Institution <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="Institution" class="form-control" />
+                            <span asp-validation-for="Institution" class="text-danger small"></span>
+                        </div>
+                        <!-- Course Title input -->
+                        <div class="mb-3">
+                            <label asp-for="CourseTitle" class="form-label fw-bold">
+                                <i class="fas fa-book me-1 text-primary"></i> Degree / Course Title <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="CourseTitle" class="form-control" />
+                            <span asp-validation-for="CourseTitle" class="text-danger small"></span>
+                        </div>
+                        <!-- Start and End Date inputs -->
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label asp-for="StartDate" class="form-label fw-bold">
+                                    <i class="fas fa-calendar-alt me-1 text-primary"></i> Start Date <span class="text-danger">*</span>
+                                </label>
+                                <input asp-for="StartDate" type="date" class="form-control" />
+                                <span asp-validation-for="StartDate" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="EndDate" class="form-label fw-bold">
+                                    <i class="fas fa-calendar-check me-1 text-primary"></i> End Date
+                                </label>
+                                <input asp-for="EndDate" type="date" class="form-control" id="EndDateInput" />
+                                <span asp-validation-for="EndDate" class="text-danger small"></span>
+                            </div>
+                        </div>
+                        <!-- Checkbox for ongoing study -->
+                        <div class="form-check my-3">
+                            <input asp-for="IsOngoing" class="form-check-input" id="IsOngoingCheck" />
+                            <label asp-for="IsOngoing" class="form-check-label" for="IsOngoingCheck">Still Studying</label>
+                        </div>
+                        <!-- Expected Qualification input -->
+                        <div class="mb-3">
+                            <label asp-for="ExpectedQualification" class="form-label fw-bold">
+                                <i class="fas fa-graduation-cap me-1 text-primary"></i> Expected Qualification
+                            </label>
+                            <input asp-for="ExpectedQualification" class="form-control" placeholder="e.g., Bachelor's Degree" />
+                            <span asp-validation-for="ExpectedQualification" class="text-danger small"></span>
+                        </div>
+                        <!-- Description textarea -->
+                        <div class="mb-3">
+                            <label asp-for="Description" class="form-label fw-bold">
+                                <i class="fas fa-align-left me-1 text-primary"></i> Description / Notes
+                            </label>
+                            <textarea asp-for="Description" class="form-control" rows="3" placeholder="Additional details about your study"></textarea>
+                            <span asp-validation-for="Description" class="text-danger small"></span>
+                        </div>
+                        <!-- Visibility radio buttons -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Visibility</label><br />
+                            <div class="visibility-toggle-container">
+                                <div class="visibility-toggle-option">
+                                    <input type="radio" class="visibility-toggle-input"
+                                           asp-for="Visibility"
+                                           value="@VisibilityStatus.Public"
+                                           id="visibilityPublic">
+                                    <label for="visibilityPublic" class="visibility-toggle-label public @(Model.Visibility == VisibilityStatus.Public ? "active" : "")">
+                                        <i class="fas fa-globe me-1"></i> PUBLIC
+                                    </label>
+                                </div>
+                                <div class="visibility-toggle-option">
+                                    <input type="radio" class="visibility-toggle-input"
+                                           asp-for="Visibility"
+                                           value="@VisibilityStatus.Private"
+                                           id="visibilityPrivate">
+                                    <label for="visibilityPrivate" class="visibility-toggle-label private @(Model.Visibility == VisibilityStatus.Private ? "active" : "")">
+                                        <i class="fas fa-lock me-1"></i> PRIVATE
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Save and Cancel buttons -->
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary fw-bold w-100" aria-label="Save changes to study">
+                                <i class="fas fa-save me-1"></i> SAVE CHANGES
+                            </button>
+                            <a asp-action="Index" asp-controller="Dashboard" class="btn btn-secondary fw-bold w-100" aria-label="Cancel and return to study list">
+                                <i class="fas fa-times me-1"></i> CANCEL
+                            </a>
+                        </div>
+                    </form>
+                    <!-- End Edit Study Form -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Enable/disable End Date input based on IsOngoing checkbox
+        $(function () {
+            function toggleEndDate() {
+                if ($('#IsOngoingCheck').is(':checked')) {
+                    $('#EndDateInput').val('').prop('disabled', true);
+                } else {
+                    $('#EndDateInput').prop('disabled', false);
+                }
+            }
+            $('#IsOngoingCheck').change(toggleEndDate);
+            toggleEndDate();
+        });
+    </script>
+    }

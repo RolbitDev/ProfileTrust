@@ -1,0 +1,85 @@
+﻿@{
+    // Set the page title for the browser tab
+    ViewData["Title"] = "Welcome to ProfileTrust";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card shadow border-0">
+                <div class="card-body text-center py-5">
+                    <!-- Main heading with icon -->
+                    <h1 class="display-4 fw-bold text-primary mb-3">
+                        <i class="fas fa-shield-alt me-2"></i>WELCOME TO PROFILETRUST
+                    </h1>
+                    <!-- Short description of the platform -->
+                    <p class="lead text-secondary mb-4">
+                        Your trusted space to showcase your professional journey.
+                    </p>
+
+                    <!-- Registration button for new users -->
+                    <a class="btn btn-dark btn-lg my-3" href="/Account/Register">
+                        <i class="fas fa-user-plus me-1"></i> Get Started
+                    </a>
+
+                    <!-- Profile search bar -->
+                    <div class="row justify-content-center my-4">
+                        <div class="col-md-8">
+                            <form method="get" action="/Profile/Search">
+                                <div class="input-group shadow">
+                                    <!-- User input for search query -->
+                                    <input name="query" type="text" class="form-control border-primary"
+                                           placeholder="Search profiles by name, profession, or location..." required />
+                                    <!-- Submit search button -->
+                                    <button class="btn btn-dark" type="submit">
+                                        <i class="fas fa-search me-1"></i> Search
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <hr class="my-5" />
+
+                    <!-- Core features available on the platform -->
+                    <div class="row text-center g-4 mb-5">
+                        <div class="col-md-4">
+                            <div class="p-4">
+                                <i class="fas fa-user-check fa-3x text-success mb-3"></i>
+                                <h5 class="fw-bold text-primary">VERIFIED IDENTITY</h5>
+                                <p class="text-muted">Create a professional profile and control your visibility.</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="p-4">
+                                <i class="fas fa-award fa-3x text-warning mb-3"></i>
+                                <h5 class="fw-bold text-primary">STUDIES & QUALIFICATIONS</h5>
+                                <p class="text-muted">Add your studies, qualifications, and work experience.</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="p-4">
+                                <i class="fas fa-star fa-3x text-info mb-3"></i>
+                                <h5 class="fw-bold text-primary">REVIEWS</h5>
+                                <p class="text-muted">Receive and give reviews for professional feedback.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section listing features under development -->
+                    <div class="alert alert-light border border-info mt-5" role="alert">
+                        <i class="fas fa-tools me-2"></i>
+                        <strong>Future features are under development:</strong>
+                        <ul class="mb-0 mt-2 text-muted small text-start d-inline-block" style="max-width:500px">
+                            <li>🔒 AI-powered trust scores</li>
+                            <li>🪪 Digital credential verification</li>
+                            <li>🌍 Advanced search and public profiles</li>
+                            <li>📱 Mobile-friendly enhancements</li>
+                        </ul>
+                        <div class="mt-2 text-muted small">(Coming Soon)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
